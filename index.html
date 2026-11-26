@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>캠퍼스 익명 응원 우체통</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; background: #f9fafb; }
+    h1 { text-align: center; color: #111827; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    input, textarea, button { width: 100%; box-sizing: border-box; margin-top: 10px; padding: 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 15px; }
+    button { background: #2563eb; color: white; font-weight: bold; border: none; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .msg-item { background: white; padding: 16px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #2563eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .msg-meta { font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+    .msg-text { font-size: 16px; color: #1f2937; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>📮 캠퍼스 익명 응원 우체통</h1>
+
+  <div class="card">
+    <input type="text" id="nickname" placeholder="닉네임 (비워두면 '익명의 학우')" />
+    <textarea id="content" rows="3" placeholder="학우들에게 따뜻한 응원이나 꿀팁을 남겨주세요!"></textarea>
+    <button id="submitBtn" onclick="postMessage()">응원 메시지 등록하기</button>
+  </div>
+
+  <div id="messageList">불러오는 중...</div>
+
+  <script>
+    const API_URL = "https://6mt9mktip7.execute-api.ap-southeast-2.amazonaws.com/messages";
+
+    async function loadMessages() {
+      const listEl = document.getElementById("messageList");
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data.length === 0) {
+          listEl.innerHTML = "<p style='text-align:center;color:#6b7280;'>아직 등록된 메시지가 없습니다. 첫 글을 남겨보세요!</p>";
+          return;
+        }
+        listEl.innerHTML = data.map(item => `
+          <div class="msg-item">
+            <div class="msg-meta"><strong>${escapeHtml(item.nickname)}</strong> · ${new Date(item.createdAt).toLocaleString('ko-KR')}</div>
+            <div class="msg-text">${escapeHtml(item.content)}</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        listEl.innerHTML = "<p style='color:red;'>목록을 불러오지 못했습니다. CORS 설정을 확인하세요.</p>";
+      }
+    }
+
+    async function postMessage() {
+      const nickname = document.getElementById("nickname").value;
+      const content = document.getElementById("content").value;
+      const btn = document.getElementById("submitBtn");
+
+      if (!content.trim()) {
+        alert("응원 내용을 입력해주세요!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "저장 중...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nickname, content })
+        });
+        if (res.ok) {
+          document.getElementById("content").value = "";
+          await loadMessages();
+        } else {
+          alert("저장에 실패했습니다.");
+        }
+      } catch (e) {
+        alert("서버 연결 오류가 발생했습니다.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "응원 메시지 등록하기";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    loadMessages();
+  </script>
+</body>
+</html>

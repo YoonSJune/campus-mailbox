@@ -3,25 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>캠퍼스 익명 응원 우체통</title>
+  <title>국민대학교 익명 응원 우체통</title>
   <style>
     body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; background: #f9fafb; }
-    h1 { text-align: center; color: #111827; }
+    h1 { text-align: center; color: #111827; margin-bottom: 6px; }
+    .subtitle { text-align: center; color: #4b5563; font-size: 14px; margin-bottom: 24px; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 20px; }
     input, textarea, button { width: 100%; box-sizing: border-box; margin-top: 10px; padding: 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 15px; }
-    button { background: #2563eb; color: white; font-weight: bold; border: none; cursor: pointer; }
-    button:hover { background: #1d4ed8; }
-    .msg-item { background: white; padding: 16px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #2563eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    button { background: #1e3a8a; color: white; font-weight: bold; border: none; cursor: pointer; }
+    button:hover { background: #172554; }
+    .msg-item { background: white; padding: 16px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #1e3a8a; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
     .msg-meta { font-size: 13px; color: #6b7280; margin-bottom: 6px; }
     .msg-text { font-size: 16px; color: #1f2937; white-space: pre-wrap; }
   </style>
 </head>
 <body>
-  <h1>📮 캠퍼스 익명 응원 우체통</h1>
+  <h1>📮 국민대학교 익명 응원 우체통</h1>
+  <p class="subtitle">북악의 학우들에게 따뜻한 응원과 시험·학교생활 꿀팁을 남겨주세요!</p>
 
   <div class="card">
-    <input type="text" id="nickname" placeholder="닉네임 (비워두면 '익명의 학우')" />
-    <textarea id="content" rows="3" placeholder="학우들에게 따뜻한 응원이나 꿀팁을 남겨주세요!"></textarea>
+    <input type="text" id="nickname" placeholder="닉네임 (비워두면 '익명의 국민인')" />
+    <textarea id="content" rows="3" placeholder="국민대 학우들에게 전하고 싶은 응원 메시지를 남겨주세요!"></textarea>
     <button id="submitBtn" onclick="postMessage()">응원 메시지 등록하기</button>
   </div>
 
@@ -36,7 +38,7 @@
         const res = await fetch(API_URL);
         const data = await res.json();
         if (data.length === 0) {
-          listEl.innerHTML = "<p style='text-align:center;color:#6b7280;'>아직 등록된 메시지가 없습니다. 첫 글을 남겨보세요!</p>";
+          listEl.innerHTML = "<p style='text-align:center;color:#6b7280;'>아직 등록된 메시지가 없습니다. 첫 응원 글을 남겨보세요!</p>";
           return;
         }
         listEl.innerHTML = data.map(item => `

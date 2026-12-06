@@ -26,12 +26,25 @@
     .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .tab-btn { width: auto; margin: 0; padding: 7px 12px; border-radius: 20px; border: 1px solid #d1d5db; background: white; color: #374151; font-size: 13px; cursor: pointer; font-weight: 600; }
     .tab-btn.active { background: #1e3a8a; color: white; border-color: #1e3a8a; }
-    .search-box { margin-bottom: 16px; }
+    .search-box { margin-bottom: 8px; }
     .search-box input { margin-top: 0; background: white; }
+    .sort-box { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 16px; }
+    .sort-box label { font-size: 13px; color: #6b7280; font-weight: 600; }
+    .sort-box select { width: auto; margin-top: 0; padding: 7px 10px; font-size: 13px; }
     .msg-item { background: white; padding: 16px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #1e3a8a; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
     .badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 6px; margin-right: 6px; }
+    .badge-college { background: #dcfce7; color: #166534; }
     .msg-meta { font-size: 13px; color: #6b7280; margin-bottom: 6px; }
     .msg-text { font-size: 15px; color: #1f2937; white-space: pre-wrap; line-height: 1.5; }
+    .msg-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .like-btn { width: auto; margin: 0; padding: 5px 12px; font-size: 13px; background: #fff; color: #be123c; border: 1px solid #fecdd3; border-radius: 20px; cursor: pointer; font-weight: 700; transition: background .15s; }
+    .like-btn:hover { background: #fff1f2; }
+    .like-btn.liked { background: #be123c; color: #fff; border-color: #be123c; }
+    .delete-btn { width: auto; margin: 0; padding: 5px 10px; font-size: 13px; background: #fff; color: #6b7280; border: 1px solid #e5e7eb; border-radius: 20px; cursor: pointer; margin-left: auto; }
+    .delete-btn:hover { background: #f3f4f6; color: #374151; }
+    .field-label { font-size: 12px; color: #6b7280; font-weight: 600; margin-top: 10px; }
+    .college-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .college-tabs .tab-btn.active { background: #166534; color: white; border-color: #166534; }
   </style>
 </head>
 <body>
@@ -60,9 +73,26 @@
         <option value="학식/맛집">🍚 학식/맛집</option>
         <option value="학사/강의꿀팁">💡 학사/강의꿀팁</option>
       </select>
-      <input type="text" id="nickname" placeholder="닉네임 (미입력 시 '익명의 국민인')" />
+      <select id="college">
+        <option value="">🏫 단과대 (선택 안 함)</option>
+        <option value="글로벌인문·지역대학">📖 글로벌인문·지역대학</option>
+        <option value="사회과학대학">🏛️ 사회과학대학</option>
+        <option value="법과대학">⚖️ 법과대학</option>
+        <option value="경상대학">📊 경상대학</option>
+        <option value="경영대학">💼 경영대학</option>
+        <option value="창의공과대학">⚙️ 창의공과대학</option>
+        <option value="소프트웨어융합대학">💻 소프트웨어융합대학</option>
+        <option value="자동차융합대학">🚗 자동차융합대학</option>
+        <option value="과학기술대학">🔬 과학기술대학</option>
+        <option value="조형대학">🎨 조형대학</option>
+        <option value="건축대학">🏗️ 건축대학</option>
+        <option value="예술대학">🎭 예술대학</option>
+        <option value="체육대학">🏃 체육대학</option>
+      </select>
     </div>
+    <input type="text" id="nickname" placeholder="닉네임 (미입력 시 '익명의 국민인')" />
     <textarea id="content" rows="3" placeholder="예: 해동도서관 3층 지금 자리 여유 있어요! / 중간고사 다들 화이팅!"></textarea>
+    <input type="password" id="password" maxlength="20" placeholder="🔒 삭제용 비밀번호 (선택 · 입력 시 내 글을 직접 지울 수 있어요)" />
     <div class="clean-notice">🛡️ 건전한 캠퍼스 문화를 위해 비속어·비방 표현은 자동 필터링됩니다.</div>
     <button class="submit-btn" id="submitBtn" onclick="postMessage()">북악인 보드에 등록하기</button>
   </div>
@@ -76,9 +106,19 @@
     <button class="tab-btn" onclick="selectCategory('학사/강의꿀팁', this)">💡 학사/강의꿀팁</button>
   </div>
 
-  <!-- 4. 키워드 실시간 검색 -->
+  <!-- 3-2. 단과대 필터 탭 (동적 생성) -->
+  <div class="college-tabs tabs" id="collegeTabs"></div>
+
+  <!-- 4. 키워드 실시간 검색 + 정렬 -->
   <div class="search-box">
     <input type="text" id="searchInput" oninput="filterMessages()" placeholder="🔍 도서관, 학식, 시험, 닉네임 등 키워드로 검색..." />
+  </div>
+  <div class="sort-box">
+    <label for="sortOrder">정렬</label>
+    <select id="sortOrder" onchange="filterMessages()">
+      <option value="newest">🆕 최신순</option>
+      <option value="oldest">⏳ 오래된순</option>
+    </select>
   </div>
 
   <!-- 메시지 목록 -->
@@ -86,37 +126,78 @@
 
   <script>
     const API_URL = "https://6mt9mktip7.execute-api.ap-southeast-2.amazonaws.com/messages";
-    const BANNED_WORDS = ["시발", "씨발", "병신", "개새끼", "좆", "존나", "미친놈", "미친년", "꺼져", "닥쳐"];
+    const BANNED_WORDS = [
+      "시발", "씨발", "씨팔", "시팔", "병신", "개새끼", "개세끼", "새끼", "좆", "존나", "졸라",
+      "미친놈", "미친년", "꺼져", "닥쳐", "지랄", "엿먹어", "창녀", "걸레",
+      "ㅅㅂ", "ㅄ", "ㅂㅅ", "ㅈㄴ", "ㄱㅅㄲ", "ㅗ",
+      "fuck", "shit", "bitch", "asshole", "bastard", "dick"
+    ];
     let allMessages = [];
     let currentCategory = "전체";
+    let currentCollege = "전체";
+    // 내가 좋아요한 글 (localStorage) — 중복 좋아요 방지 + UI 표시용
+    const likedSet = new Set(JSON.parse(localStorage.getItem("cm_liked") || "[]"));
 
     function parseMessage(item) {
       const rawNick = item.nickname || "익명의 국민인";
       const match = rawNick.match(/^\[(응원\/위로|도서관\/공간|학식\/맛집|학사\/강의꿀팁)\]\s*(.*)$/);
-      if (match) {
-        return { ...item, category: match[1], cleanNickname: match[2] || "익명의 국민인" };
-      }
-      return { ...item, category: "응원/위로", cleanNickname: rawNick };
+      const base = match
+        ? { ...item, category: match[1], cleanNickname: match[2] || "익명의 국민인" }
+        : { ...item, category: "응원/위로", cleanNickname: rawNick };
+      base.likes = Number(item.likes) || 0;
+      base.college = item.college || "";
+      base.hasPassword = !!item.hasPassword;
+      return base;
     }
 
     async function loadMessages() {
       const listEl = document.getElementById("messageList");
+      const countEl = document.getElementById("totalCount");
       try {
         const res = await fetch(API_URL);
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const rawData = await res.json();
-        allMessages = rawData.map(parseMessage);
-        document.getElementById("totalCount").innerText = `💌 총 ${allMessages.length}개의 기록이 모였어요!`;
+        // API가 배열이 아니라 {items:[...]} 또는 {Items:[...]} 형태로 올 때도 방어
+        const list = Array.isArray(rawData)
+          ? rawData
+          : (Array.isArray(rawData?.items) ? rawData.items
+            : (Array.isArray(rawData?.Items) ? rawData.Items : []));
+        allMessages = list.map(parseMessage);
+        countEl.innerText = `💌 총 ${allMessages.length}개의 기록이 모였어요!`;
+        renderCollegeTabs();
         filterMessages();
       } catch (e) {
+        countEl.innerText = "💌 기록을 불러오지 못했어요";
         listEl.innerHTML = "<p style='color:red;'>목록을 불러오지 못했습니다. 네트워크를 확인하세요.</p>";
       }
     }
 
     function selectCategory(cat, btnEl) {
       currentCategory = cat;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      // 카테고리 탭(.tabs 중 college-tabs 제외)만 active 토글
+      document.querySelectorAll(".tabs:not(.college-tabs) .tab-btn").forEach(b => b.classList.remove("active"));
       btnEl.classList.add("active");
       filterMessages();
+    }
+
+    function selectCollege(col, btnEl) {
+      currentCollege = col;
+      document.querySelectorAll("#collegeTabs .tab-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      filterMessages();
+    }
+
+    function renderCollegeTabs() {
+      const el = document.getElementById("collegeTabs");
+      const colleges = [...new Set(allMessages.map(m => m.college).filter(Boolean))].sort();
+      if (colleges.length === 0) { el.innerHTML = ""; return; }
+      const buttons = ['<button class="tab-btn active" onclick="selectCollege(\'전체\', this)">🏫 전체 단과대</button>'];
+      for (const c of colleges) {
+        buttons.push(`<button class="tab-btn" onclick="selectCollege('${c}', this)">${escapeHtml(c)}</button>`);
+      }
+      el.innerHTML = buttons.join("");
+      // 재렌더 후 현재 선택 유지
+      if (currentCollege !== "전체" && !colleges.includes(currentCollege)) currentCollege = "전체";
     }
 
     function renderMessages(items) {
@@ -129,26 +210,48 @@
         listEl.innerHTML = "<p style='text-align:center;color:#6b7280;'>해당 조건에 맞는 게시글이 없습니다.</p>";
         return;
       }
-      listEl.innerHTML = items.map(item => `
+      listEl.innerHTML = items.map(item => {
+        const id = escapeHtml(String(item.id));
+        const liked = likedSet.has(String(item.id));
+        const collegeBadge = item.college
+          ? `<span class="badge badge-college">${escapeHtml(item.college)}</span>` : "";
+        const deleteBtn = item.hasPassword
+          ? `<button class="delete-btn" onclick="deleteMessage('${id}')">🗑️ 삭제</button>` : "";
+        return `
         <div class="msg-item">
           <div class="msg-meta">
-            <span class="badge">${escapeHtml(item.category)}</span>
-            <strong>${escapeHtml(item.cleanNickname)}</strong> · ${new Date(item.createdAt).toLocaleString('ko-KR')}
+            <span class="badge">${escapeHtml(item.category)}</span>${collegeBadge}
+            <strong>${escapeHtml(item.cleanNickname)}</strong> · ${formatDateTime(item.createdAt)}
           </div>
           <div class="msg-text">${escapeHtml(item.content)}</div>
-        </div>
-      `).join("");
+          <div class="msg-actions">
+            <button class="like-btn ${liked ? "liked" : ""}" onclick="likeMessage('${id}')">❤️ <span>${item.likes}</span></button>
+            ${deleteBtn}
+          </div>
+        </div>`;
+      }).join("");
     }
 
     function filterMessages() {
       const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sortOrder = (document.getElementById("sortOrder") || {}).value || "newest";
       const filtered = allMessages.filter(item => {
         const matchCat = currentCategory === "전체" || item.category === currentCategory;
+        const matchCol = currentCollege === "전체" || item.college === currentCollege;
         const matchKey = !keyword ||
           item.cleanNickname.toLowerCase().includes(keyword) ||
           item.content.toLowerCase().includes(keyword) ||
-          item.category.toLowerCase().includes(keyword);
-        return matchCat && matchKey;
+          item.category.toLowerCase().includes(keyword) ||
+          (item.college && item.college.toLowerCase().includes(keyword));
+        return matchCat && matchCol && matchKey;
+      });
+      // createdAt 기준 정렬. 날짜 없는 항목은 항상 뒤로.
+      filtered.sort((a, b) => {
+        const da = toDate(a.createdAt), db = toDate(b.createdAt);
+        if (!da && !db) return 0;
+        if (!da) return 1;
+        if (!db) return -1;
+        return sortOrder === "oldest" ? da - db : db - da;
       });
       renderMessages(filtered);
     }
@@ -162,19 +265,27 @@
       }
       const randomItem = pool[Math.floor(Math.random() * pool.length)];
       document.getElementById("fortuneContent").innerText = `"${randomItem.content}"`;
-      document.getElementById("fortuneMeta").innerText = `- ${randomItem.cleanNickname} (${new Date(randomItem.createdAt).toLocaleDateString('ko-KR')})`;
+      const dateStr = formatDate(randomItem.createdAt);
+      document.getElementById("fortuneMeta").innerText = dateStr
+        ? `- ${randomItem.cleanNickname} (${dateStr})`
+        : `- ${randomItem.cleanNickname}`;
       document.getElementById("fortuneBox").style.display = "block";
     }
 
     function containsBadWord(text) {
-      const normalized = text.replace(/\s+/g, "").toLowerCase();
-      return BANNED_WORDS.some(word => normalized.includes(word));
+      // 공백/숫자/특수문자/구두점을 제거해 "시 1 발", "시*발" 같은 우회를 차단
+      let normalized = String(text).toLowerCase().replace(/[\s0-9!@#$%^&*()_+\-=\[\]{};:'",.<>/?\\|`~]/g, "");
+      // 같은 글자 3회 이상 반복을 1회로 축약 ("시이이발" -> "시발")
+      normalized = normalized.replace(/(.)\1{2,}/g, "$1");
+      return BANNED_WORDS.some(word => normalized.includes(word.toLowerCase()));
     }
 
     async function postMessage() {
       const category = document.getElementById("category").value;
+      const college = document.getElementById("college").value;
       const rawNick = document.getElementById("nickname").value.trim() || "익명의 국민인";
       const content = document.getElementById("content").value.trim();
+      const password = document.getElementById("password").value;
       const btn = document.getElementById("submitBtn");
 
       if (!content) {
@@ -187,6 +298,10 @@
       }
 
       const formattedNickname = `[${category}] ${rawNick}`;
+      const payload = { nickname: formattedNickname, content };
+      if (college) payload.college = college;
+      if (password) payload.password = password;
+
       btn.disabled = true;
       btn.innerText = "저장 중...";
 
@@ -194,10 +309,11 @@
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nickname: formattedNickname, content })
+          body: JSON.stringify(payload)
         });
         if (res.ok) {
           document.getElementById("content").value = "";
+          document.getElementById("password").value = "";
           document.getElementById("searchInput").value = "";
           await loadMessages();
         } else {
@@ -211,8 +327,64 @@
       }
     }
 
+    // ❤️ 좋아요 — 서버에 카운트 증가 요청. 중복은 localStorage로 1회 제한.
+    async function likeMessage(id) {
+      if (likedSet.has(String(id))) {
+        alert("이미 공감한 글이에요! 💕");
+        return;
+      }
+      try {
+        const res = await fetch(`${API_URL}/${encodeURIComponent(id)}/like`, { method: "PATCH" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const updated = await res.json();
+        // 로컬 상태 갱신
+        likedSet.add(String(id));
+        localStorage.setItem("cm_liked", JSON.stringify([...likedSet]));
+        const target = allMessages.find(m => String(m.id) === String(id));
+        if (target) target.likes = Number(updated.likes) || (target.likes + 1);
+        filterMessages();
+      } catch (e) {
+        alert("공감 처리 중 오류가 발생했습니다.");
+      }
+    }
+
+    // 🗑️ 비밀번호 기반 본인 글 삭제
+    async function deleteMessage(id) {
+      const password = prompt("이 글을 삭제하려면 등록 시 설정한 비밀번호를 입력하세요.");
+      if (password === null) return; // 취소
+      if (!password) { alert("비밀번호를 입력해야 삭제할 수 있습니다."); return; }
+      try {
+        const res = await fetch(`${API_URL}/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password })
+        });
+        if (res.status === 403) { alert("비밀번호가 일치하지 않습니다."); return; }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        alert("글이 삭제되었습니다.");
+        await loadMessages();
+      } catch (e) {
+        alert("삭제 처리 중 오류가 발생했습니다.");
+      }
+    }
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // createdAt이 없거나 잘못된 값일 때 Invalid Date 대신 안전하게 처리
+    function toDate(v) {
+      if (!v) return null;
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    function formatDateTime(v) {
+      const d = toDate(v);
+      return d ? d.toLocaleString('ko-KR') : "시간 정보 없음";
+    }
+    function formatDate(v) {
+      const d = toDate(v);
+      return d ? d.toLocaleDateString('ko-KR') : "";
     }
 
     loadMessages();

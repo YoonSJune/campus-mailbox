@@ -58,20 +58,57 @@ a { color: var(--accent-11); }
 #writeTextBtn .i { margin-right: 2px; }
 #writeIconBtn { display: none; }
 @media (max-width: 600px) { #writeTextBtn { display: none; } #writeIconBtn { display: inline-grid; } }
-/* 오늘의 응원 스트립 */
-.cheer-strip { margin: var(--space-4) 0 var(--space-3); border: 1px solid var(--gray-6); border-radius: var(--radius-lg); background: var(--gray-2); overflow: hidden; }
-.cheer-strip-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3); background: none; border: 0; text-align: left; }
-.cheer-strip-row:hover { background: var(--gray-3); }
-.cheer-strip .tag { flex: none; font-size: 13px; font-weight: 600; color: var(--gray-12); }
-.cheer-strip .peek { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--serif); font-size: 15px; color: var(--gray-12); }
-.cheer-strip .chev { flex: none; color: var(--gray-11); transition: transform .18s; }
-.cheer-strip.open .chev { transform: rotate(180deg); }
-.cheer-strip.open .peek { visibility: hidden; }
-.cheer-expand { display: none; padding: 0 var(--space-4) var(--space-4); }
-.cheer-strip.open .cheer-expand { display: block; }
-.cheer-full { font-family: var(--serif); font-size: 17px; line-height: 1.7; color: var(--gray-12); }
-.cheer-meta { margin-top: var(--space-2); font-size: 13px; color: var(--gray-11); }
-.cheer-actions { margin-top: var(--space-3); }
+/* ===== 히어로 (첫 화면) ===== */
+.hero { min-height: 85vh; min-height: 85svh; display: flex; align-items: center; justify-content: center; padding: var(--space-6) var(--space-4); background: linear-gradient(180deg, #FBF7F0 0%, #FBF7F0 55%, var(--gray-1) 100%); }
+.hero-inner { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero-eyebrow { margin: 0 0 var(--space-3); font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--accent-9); }
+.hero-title { margin: 0 0 var(--space-2); font-size: 32px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+.hero-desc { margin: 0 0 var(--space-5); font-size: 15px; color: var(--gray-11); }
+@media (max-width: 600px) { .hero-title { font-size: 26px; } }
+
+/* 편지 봉투: 봉투 버튼(뒤·앞·덮개) 사이에 편지지가 끼도록 z-index로 층을 나눈다 */
+.envelope-stage { position: relative; isolation: isolate; width: min(100%, 320px); height: 290px; margin: var(--space-6) 0 var(--space-2); perspective: 900px; }
+.envelope { position: absolute; inset: 0; padding: 0; border: 0; background: none; display: block; }
+.envelope:focus-visible { outline-offset: 6px; border-radius: var(--radius-md); }
+.env-body, .env-front { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; display: block; }
+.env-body { z-index: 1; background: #EFE4D2; border-radius: 4px 4px 8px 8px; box-shadow: inset 0 0 0 1px #E2D4BC; }
+.env-front { z-index: 3; background: #E8DAC2; border-radius: 0 0 8px 8px; clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); }
+.env-flap { position: absolute; left: 0; right: 0; bottom: 54px; z-index: 4; height: 96px; display: block; background: #E3D3B8; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; transform: rotateX(0deg); backface-visibility: visible; }
+.env-seal { position: absolute; left: 50%; bottom: 76px; z-index: 5; width: 44px; height: 44px; margin-left: -22px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-9); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0; box-shadow: 0 0 0 3px #E3D3B8; }
+.envelope[aria-expanded="true"] .env-flap { z-index: 0; transform: rotateX(180deg); }
+.envelope[aria-expanded="true"] .env-seal { opacity: 0; }
+.envelope:hover .env-body { background: #F0E6D5; }
+
+.letter { position: absolute; left: 18px; right: 18px; bottom: 14px; z-index: 2; height: 176px; padding: var(--space-4); overflow: hidden; background: var(--paper); border: 1px solid var(--paper-border); border-radius: var(--radius-md); box-shadow: 0 4px 12px rgb(0 0 0 / .06); text-align: left; transform: translateY(0); pointer-events: none; }
+.letter { visibility: hidden; }
+.envelope[aria-expanded="true"] + .letter { visibility: visible; }
+.letter.out { transform: translateY(-120px); pointer-events: auto; }
+.letter-body { margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--serif); font-size: 18px; line-height: 1.65; color: var(--gray-12); overflow-wrap: anywhere; }
+.letter-meta { margin: var(--space-2) 0 0; font-size: 13px; color: var(--gray-11); }
+.letter-empty { text-align: center; padding-top: var(--space-2); }
+.letter-empty p { margin: 0 0 var(--space-3); font-size: 14px; color: var(--gray-11); }
+.env-hint { margin: 0 0 var(--space-3); min-height: 22px; font-size: 14px; color: var(--gray-11); }
+.hero-again { margin-bottom: var(--space-2); }
+.hero-open { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 var(--space-4); border: 1px solid var(--gray-7); border-radius: var(--radius-md); background: #fff; font-size: 14px; font-weight: 500; }
+.hero-open:hover { background: var(--gray-3); }
+.hero-open[aria-expanded="true"] .chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .env-flap { transition: transform .25s ease-out; }
+  .env-seal { transition: opacity .2s; }
+  .letter { transition: transform .4s ease-out; }
+  .letter.out.delayed { transition-delay: .25s; }
+  .hero-open .chev { transition: transform .2s; }
+}
+
+/* ===== 접히는 보드 (높이 300ms) ===== */
+.board { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 0fr; visibility: hidden; }
+.board-clip { min-height: 0; overflow: hidden; }
+.board.settled .board-clip { overflow: visible; }
+.board.open { grid-template-rows: 1fr; visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .board { transition: grid-template-rows .3s ease, visibility 0s linear .3s; }
+  .board.open { transition: grid-template-rows .3s ease, visibility 0s; }
+}
 
 /* 카테고리 탭 바 (sticky) */
 .tabbar { position: sticky; top: 56px; z-index: 20; background: var(--gray-1); border-bottom: 1px solid var(--gray-6); }
@@ -219,7 +256,7 @@ mark { background: #FBE8A6; color: inherit; border-radius: 2px; padding: 0 1px; 
 .sheet-dim { display: none; }
 /* 모바일 */
 @media (max-width: 600px) {
-  .fab { display: inline-flex; }
+  body.board-open .fab { display: inline-flex; }
   body.sheet-open { overflow: hidden; }
   body.sheet-open .fab { display: none; }
   .composer-entry { display: none; }
@@ -261,9 +298,50 @@ mark { background: #FBE8A6; color: inherit; border-radius: 2px; padding: 0 1px; 
 <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /> <path d="M7 2v20" /> <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
 </defs></svg>
+<!-- 로컬 파일 안내 (file:// 로 열면 표시) -->
+<div class="col"><div class="localfile-banner" id="localBanner" hidden>
+  파일을 직접 열면 서버에 연결되지 않아 글이 보이지 않습니다. 배포 주소 <a href="https://main.duqvxuoptx1h3.amplifyapp.com/">main.duqvxuoptx1h3.amplifyapp.com</a> 에서 확인하세요.
+</div></div>
+<!-- 히어로 (첫 화면) -->
+<section class="hero" id="hero" aria-label="오늘의 응원">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">KOOKMIN UNIVERSITY · 북악</p>
+    <h1 class="hero-title">국민대 북악인 캠퍼스 헬프데스크</h1>
+    <p class="hero-desc">응원과 캠퍼스 정보를 나누는 익명 우체통</p>
+
+    <div class="envelope-stage" id="stage">
+      <button type="button" class="envelope" id="envelope" aria-label="오늘의 응원 꺼내기" aria-expanded="false">
+        <span class="env-body"></span>
+        <span class="env-front"></span>
+        <span class="env-flap"></span>
+        <span class="env-seal" aria-hidden="true">북악</span>
+      </button>
+      <div class="letter" id="letter" aria-live="polite">
+        <p class="letter-body" id="cheerFull"></p>
+        <p class="letter-meta" id="cheerMeta"></p>
+        <div class="letter-empty" id="letterEmpty" hidden>
+          <p>아직 도착한 응원이 없어요.<br>첫 응원을 남겨주세요.</p>
+          <button type="button" class="btn btn-primary" id="letterWrite">글쓰기</button>
+        </div>
+      </div>
+    </div>
+    <p class="env-hint" id="envHint">봉투를 눌러 오늘의 응원을 꺼내보세요</p>
+
+    <button type="button" class="btn btn-ghost hero-again" id="cheerAgain" hidden><svg class="i sm" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>다른 응원 꺼내기</button>
+
+    <button type="button" class="hero-open" id="boardOpen" aria-expanded="false" aria-controls="board">
+      <svg class="i chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+      <span id="boardOpenLabel">북악 보드 열기</span>
+    </button>
+  </div>
+</section>
+
+<!-- 접히는 보드 -->
+<div class="board" id="board" inert>
+<div class="board-clip">
 <header class="appbar">
   <div class="col appbar-inner">
-    <h1 class="wordmark">북악 보드<small>KOOKMIN CAMPUS</small></h1>
+    <h2 class="wordmark">북악 보드<small>KOOKMIN CAMPUS</small></h2>
     <div class="appbar-actions">
       <button type="button" class="icon-btn" id="searchToggle" aria-label="검색" aria-expanded="false" aria-controls="searchbar"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></button>
       <button type="button" class="btn btn-primary" id="writeTextBtn"><svg class="i" aria-hidden="true"><use href="#i-pen-line"/></svg>글쓰기</button>
@@ -271,27 +349,6 @@ mark { background: #FBE8A6; color: inherit; border-radius: 2px; padding: 0 1px; 
     </div>
   </div>
 </header>
-
-<main class="col">
-  <!-- 오늘의 응원 스트립 -->
-  <section class="cheer-strip" id="cheerStrip" aria-label="오늘의 응원">
-    <button type="button" class="cheer-strip-row" id="cheerToggle" aria-expanded="false">
-      <span class="tag">💌 오늘의 응원</span>
-      <span class="peek" id="cheerPeek">봉투를 열어 응원 한 장을 받아보세요</span>
-      <svg class="i chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-    </button>
-    <div class="cheer-expand" id="cheerExpand">
-      <p class="cheer-full" id="cheerFull"></p>
-      <p class="cheer-meta" id="cheerMeta"></p>
-      <div class="cheer-actions"><button type="button" class="btn btn-secondary" id="cheerAgain"><svg class="i sm" aria-hidden="true"><use href="#i-shuffle"/></svg>다른 응원</button></div>
-    </div>
-  </section>
-
-  <!-- 로컬 파일 안내 (file:// 로 열면 표시) -->
-  <div class="localfile-banner" id="localBanner" hidden>
-    파일을 직접 열면 서버에 연결되지 않아 글이 보이지 않습니다. 배포 주소 <a href="https://main.duqvxuoptx1h3.amplifyapp.com/">main.duqvxuoptx1h3.amplifyapp.com</a> 에서 확인하세요.
-  </div>
-</main>
 
 <!-- 카테고리 탭 바 -->
 <div class="tabbar">
@@ -358,6 +415,8 @@ mark { background: #FBE8A6; color: inherit; border-radius: 2px; padding: 0 1px; 
   <div class="feed-head"><h2 id="feedTitle">북악 보드</h2><span class="count" id="resultSummary" aria-live="polite"></span></div>
   <ul class="feed" id="feed" aria-labelledby="feedTitle" aria-busy="true"></ul>
 </main>
+</div><!-- /.board-clip -->
+</div><!-- /#board -->
 
 <button type="button" class="fab" id="fab" aria-label="글쓰기"><svg class="i" aria-hidden="true"><use href="#i-pen-line"/></svg>글쓰기</button>
 <div class="sheet-dim" id="sheetDim"></div>
@@ -451,6 +510,7 @@ function render() {
   const active = (state.college !== "전체" ? 1 : 0) + (state.sort !== "newest" ? 1 : 0);
   $("filterToggle").classList.toggle("on", active > 0);
   const total = state.messages.length;
+  updateBoardLabel();
   $("resultSummary").textContent = state.loading || state.error ? "" : items.length === total ? `${total}개` : `${items.length} / ${total}개`;
   if (state.loading) { feed.innerHTML = `<li class="skeleton"><div class="sk-line meta"></div><div class="sk-line b1"></div><div class="sk-line b2"></div></li>`.repeat(3); return; }
   if (state.error) { feed.innerHTML = stateBox("circle-alert", "글을 불러오지 못했어요", "네트워크를 확인한 뒤 다시 시도해 주세요.", "retryBtn", "다시 시도"); return; }
@@ -467,7 +527,7 @@ async function loadMessages(opts = {}) {
     const list = Array.isArray(raw) ? raw : (raw?.items || raw?.Items || []);
     state.messages = list.map(parseMessage); state.error = false;
   } catch { state.error = true; }
-  state.loading = false; render();
+  state.loading = false; render(); flushPendingDraw();
 }
 let toastTimer;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600); }
@@ -548,20 +608,63 @@ async function confirmDelete() {
   finally { btn.disabled = false; }
 }
 
-/* 오늘의 응원 스트립 */
-let lastDraw = null;
-function drawCheer(forceOpen) {
-  const pool = state.messages.filter(m => m.category === "응원/위로"), src = pool.length ? pool : state.messages;
-  if (!src.length) { toast("아직 등록된 응원이 없어요. 첫 응원을 남겨주세요!"); return; }
-  let pick = src[Math.floor(Math.random() * src.length)];
-  if (src.length > 1) while (pick.id === lastDraw) pick = src[Math.floor(Math.random() * src.length)];
-  lastDraw = pick.id;
-  $("cheerPeek").textContent = `"${pick.content.replace(/\s+/g, " ")}"`;
+/* 히어로: 봉투에서 응원 꺼내기 */
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => reduceMotion() ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+let lastDraw = null, drawing = false, pendingDraw = false;
+function fillLetter(pick) {
+  const empty = !pick;
+  $("letterEmpty").hidden = !empty; $("cheerFull").hidden = empty; $("cheerMeta").hidden = empty;
+  if (empty) { $("cheerFull").textContent = ""; $("cheerMeta").textContent = ""; return; }
   $("cheerFull").textContent = `"${pick.content}"`;
   const d = toDate(pick.createdAt); $("cheerMeta").textContent = `— ${pick.nick}${d ? " · " + relTime(d) : ""}`;
-  if (forceOpen) setStrip(true);
 }
-function setStrip(open) { $("cheerStrip").classList.toggle("open", open); $("cheerToggle").setAttribute("aria-expanded", String(open)); }
+async function drawCheer() {
+  if (drawing) return;
+  if (state.loading) { pendingDraw = true; return; }
+  drawing = true;
+  const env = $("envelope"), letter = $("letter");
+  try {
+    const pool = state.messages.filter(m => m.category === "응원/위로"), src = pool.length ? pool : state.messages;
+    let pick = src.length ? src[Math.floor(Math.random() * src.length)] : null;
+    if (src.length > 1) while (pick.id === lastDraw) pick = src[Math.floor(Math.random() * src.length)];
+    const opened = env.getAttribute("aria-expanded") === "true";
+    if (opened) { letter.classList.remove("out"); await wait(400); }
+    fillLetter(pick); lastDraw = pick ? pick.id : null;
+    if (!opened) { env.setAttribute("aria-expanded", "true"); await wait(250); }
+    letter.classList.add("out");
+    $("envHint").textContent = "";
+    $("cheerAgain").hidden = !pick;
+  } finally { drawing = false; }
+}
+function flushPendingDraw() { if (pendingDraw) { pendingDraw = false; drawCheer(); } }
+
+/* 보드 접기/펼치기 */
+const BOARD_KEY = "bugak-board-open";
+function storeBoard(open) { try { localStorage.setItem(BOARD_KEY, open ? "1" : "0"); } catch {} }
+function readBoard() { try { return localStorage.getItem(BOARD_KEY) === "1"; } catch { return false; } }
+function updateBoardLabel() {
+  const open = $("board").classList.contains("open"), n = state.messages.length;
+  $("boardOpenLabel").textContent = open ? "보드 접기" : (state.loading || state.error ? "북악 보드 열기" : `북악 보드 열기 · 최근 글 ${n}개`);
+}
+let settleTimer;
+function setBoard(open, o = {}) {
+  const board = $("board");
+  clearTimeout(settleTimer);
+  board.classList.toggle("open", open); board.inert = !open;
+  document.body.classList.toggle("board-open", open);
+  $("boardOpen").setAttribute("aria-expanded", String(open));
+  if (open) { settleTimer = setTimeout(() => board.classList.add("settled"), reduceMotion() ? 0 : 320); }
+  else board.classList.remove("settled");
+  updateBoardLabel();
+  if (o.save !== false) storeBoard(open);
+  if (open && o.scroll) setTimeout(() => board.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" }), reduceMotion() ? 0 : 330);
+  if (!open && o.scroll) $("hero").scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" });
+}
+function openBoardAndCompose() {
+  if (!$("board").classList.contains("open")) setBoard(true, { scroll: true });
+  setTimeout(() => openComposer($("writeTextBtn")), reduceMotion() ? 0 : 320);
+}
 function resetAll() {
   state.category = "전체"; state.college = "전체"; state.sort = "newest"; state.keyword = "";
   $("collegeFilter").value = "전체"; $("sortOrder").value = "newest"; $("searchInput").value = ""; render();
@@ -588,8 +691,10 @@ let dragY = null;
 $("composer").querySelector(".grab").addEventListener("pointerdown", e => { dragY = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); });
 $("composer").querySelector(".grab").addEventListener("pointerup", e => { if (dragY !== null && e.clientY - dragY > 60) closeComposer(false); dragY = null; });
 
-$("cheerToggle").addEventListener("click", () => { if ($("cheerFull").textContent === "") drawCheer(true); else setStrip(!$("cheerStrip").classList.contains("open")); });
-$("cheerAgain").addEventListener("click", () => drawCheer(true));
+$("envelope").addEventListener("click", () => { if ($("envelope").getAttribute("aria-expanded") !== "true") drawCheer(); });
+$("cheerAgain").addEventListener("click", drawCheer);
+$("letterWrite").addEventListener("click", openBoardAndCompose);
+$("boardOpen").addEventListener("click", () => setBoard(!$("board").classList.contains("open"), { scroll: true }));
 $("delCancel").addEventListener("click", closeDelete);
 $("delConfirm").addEventListener("click", confirmDelete);
 $("delPassword").addEventListener("keydown", e => { if (e.key === "Enter") confirmDelete(); });
@@ -626,6 +731,17 @@ addEventListener("resize", updateTabsFade);
 
 /* 로컬 파일로 열면 서버(CORS)에 연결되지 않으므로 안내 */
 if (location.protocol === "file:") $("localBanner").hidden = false;
+
+/* 시작 상태: #board 해시 또는 저장된 상태면 펼친 채로 시작 */
+(function initBoard() {
+  const hash = location.hash === "#board";
+  if (hash || readBoard()) {
+    setBoard(true, { save: false });
+    $("board").classList.add("settled");
+    if (hash) setTimeout(() => $("board").scrollIntoView({ block: "start" }), 60);
+  }
+})();
+addEventListener("hashchange", () => { if (location.hash === "#board") setBoard(true, { scroll: true }); });
 
 setCatPlaceholder(); updateCounter(); render(); updateTabsFade(); loadMessages();
 </script>

@@ -203,7 +203,7 @@ mark { background: #FBE8A6; color: inherit; border-radius: 2px; padding: 0 1px; 
 .fab { display: none; position: fixed; right: var(--space-4); bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); z-index: 25; align-items: center; gap: 6px; height: 48px; padding: 0 18px; border: 0; border-radius: var(--radius-full); background: var(--accent-9); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
 
 /* 토스트 */
-.toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: calc(100% - 32px); padding: 10px 16px; background: var(--gray-12); color: #fff; border-radius: var(--radius-md); font-size: 14px; }
+.toast { pointer-events: none; position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: calc(100% - 32px); padding: 10px 16px; background: var(--gray-12); color: #fff; border-radius: var(--radius-md); font-size: 14px; }
 .toast[hidden] { display: none; }
 
 /* 삭제 모달 */

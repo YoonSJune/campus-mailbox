@@ -637,6 +637,15 @@ async function drawCheer() {
     $("cheerAgain").hidden = !pick;
   } finally { drawing = false; }
 }
+async function closeCheer() {
+  if (drawing || $("envelope").getAttribute("aria-expanded") !== "true") return;
+  drawing = true;
+  try {
+    $("letter").classList.remove("out"); await wait(400);
+    $("envelope").setAttribute("aria-expanded", "false");
+    $("cheerAgain").hidden = true; $("envHint").textContent = "봉투를 눌러 오늘의 응원을 꺼내보세요";
+  } finally { drawing = false; }
+}
 function flushPendingDraw() { if (pendingDraw) { pendingDraw = false; drawCheer(); } }
 
 /* 보드 접기/펼치기 */
@@ -691,7 +700,8 @@ let dragY = null;
 $("composer").querySelector(".grab").addEventListener("pointerdown", e => { dragY = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); });
 $("composer").querySelector(".grab").addEventListener("pointerup", e => { if (dragY !== null && e.clientY - dragY > 60) closeComposer(false); dragY = null; });
 
-$("envelope").addEventListener("click", () => { if ($("envelope").getAttribute("aria-expanded") !== "true") drawCheer(); });
+$("envelope").addEventListener("click", () => { if ($("envelope").getAttribute("aria-expanded") !== "true") drawCheer(); else closeCheer(); });
+$("letter").addEventListener("click", e => { if (!e.target.closest("button")) closeCheer(); });
 $("cheerAgain").addEventListener("click", drawCheer);
 $("letterWrite").addEventListener("click", openBoardAndCompose);
 $("boardOpen").addEventListener("click", () => setBoard(!$("board").classList.contains("open"), { scroll: true }));

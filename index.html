@@ -67,22 +67,22 @@ a { color: var(--accent-11); }
 @media (max-width: 600px) { .hero-title { font-size: 26px; } }
 
 /* 편지 봉투: 봉투 버튼(뒤·앞·덮개) 사이에 편지지가 끼도록 z-index로 층을 나눈다 */
-.envelope-stage { position: relative; isolation: isolate; width: min(100%, 320px); height: 290px; margin: var(--space-6) 0 var(--space-2); perspective: 900px; }
+.envelope-stage { position: relative; isolation: isolate; width: min(100%, 320px); height: 320px; margin: var(--space-4) 0 var(--space-2); perspective: 900px; }
 .envelope { position: absolute; inset: 0; padding: 0; border: 0; background: none; display: block; }
 .envelope:focus-visible { outline-offset: 6px; border-radius: var(--radius-md); }
-.env-body, .env-front { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; display: block; }
+.env-body, .env-front { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; display: block; }
 .env-body { z-index: 1; background: #EFE4D2; border-radius: 4px 4px 8px 8px; box-shadow: inset 0 0 0 1px #E2D4BC; }
-.env-front { z-index: 3; background: #E8DAC2; border-radius: 0 0 8px 8px; clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); }
-.env-flap { position: absolute; left: 0; right: 0; bottom: 54px; z-index: 4; height: 96px; display: block; background: #E3D3B8; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; transform: rotateX(0deg); backface-visibility: visible; }
-.env-seal { position: absolute; left: 50%; bottom: 76px; z-index: 5; width: 44px; height: 44px; margin-left: -22px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-9); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0; box-shadow: 0 0 0 3px #E3D3B8; }
+.env-front { z-index: 3; background: #E8DAC2; border-radius: 0 0 8px 8px; clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%); }
+.env-flap { position: absolute; left: 0; right: 0; bottom: 86px; z-index: 4; height: 104px; display: block; background: #E3D3B8; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; transform: rotateX(0deg); backface-visibility: visible; }
+.env-seal { position: absolute; left: 50%; bottom: 64px; z-index: 5; width: 44px; height: 44px; margin-left: -22px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-9); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0; box-shadow: 0 0 0 3px #E3D3B8; }
 .envelope[aria-expanded="true"] .env-flap { z-index: 0; transform: rotateX(180deg); }
 .envelope[aria-expanded="true"] .env-seal { opacity: 0; }
 .envelope:hover .env-body { background: #F0E6D5; }
 
-.letter { position: absolute; left: 18px; right: 18px; bottom: 14px; z-index: 2; height: 176px; padding: var(--space-4); overflow: hidden; background: var(--paper); border: 1px solid var(--paper-border); border-radius: var(--radius-md); box-shadow: 0 4px 12px rgb(0 0 0 / .06); text-align: left; transform: translateY(0); pointer-events: none; }
+.letter { position: absolute; left: 18px; right: 18px; bottom: 14px; z-index: 2; height: 200px; padding: var(--space-4); overflow: hidden; background: var(--paper); border: 1px solid var(--paper-border); border-radius: var(--radius-md); box-shadow: 0 4px 12px rgb(0 0 0 / .06); text-align: left; transform: translateY(0); pointer-events: none; }
 .letter { visibility: hidden; }
 .envelope[aria-expanded="true"] + .letter { visibility: visible; }
-.letter.out { transform: translateY(-120px); pointer-events: auto; }
+.letter.out { transform: translateY(-100px); pointer-events: auto; }
 .letter-body { margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--serif); font-size: 18px; line-height: 1.65; color: var(--gray-12); overflow-wrap: anywhere; }
 .letter-meta { margin: var(--space-2) 0 0; font-size: 13px; color: var(--gray-11); }
 .letter-empty { text-align: center; padding-top: var(--space-2); }

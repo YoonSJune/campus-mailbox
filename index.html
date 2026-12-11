@@ -35,7 +35,19 @@
     .badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 6px; margin-right: 6px; }
     .badge-college { background: #dcfce7; color: #166534; }
     .msg-meta { font-size: 13px; color: #6b7280; margin-bottom: 6px; }
-    .msg-text { font-size: 15px; color: #1f2937; white-space: pre-wrap; line-height: 1.5; }
+    .msg-text { font-size: 15px; color: #1f2937; white-space: pre-wrap; line-height: 1.5; overflow-wrap: anywhere; }
+    .msg-meta, .fortune-content, .fortune-meta { overflow-wrap: anywhere; }
+    .char-count { font-size: 12px; color: #9ca3af; text-align: right; margin-top: 4px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(17,24,39,0.45); align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: white; border-radius: 12px; padding: 20px; width: 100%; max-width: 360px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+    .modal-title { font-weight: bold; color: #111827; margin-bottom: 4px; }
+    .modal-desc { font-size: 13px; color: #6b7280; }
+    .modal-error { font-size: 13px; color: #be123c; min-height: 18px; margin-top: 6px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .modal-actions button { margin-top: 0; cursor: pointer; font-weight: bold; }
+    .modal-cancel { background: #f3f4f6; color: #374151; border: none; }
+    .modal-confirm { background: #be123c; color: white; border: none; }
     .msg-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
     .like-btn { width: auto; margin: 0; padding: 5px 12px; font-size: 13px; background: #fff; color: #be123c; border: 1px solid #fecdd3; border-radius: 20px; cursor: pointer; font-weight: 700; transition: background .15s; }
     .like-btn:hover { background: #fff1f2; }
@@ -90,11 +102,12 @@
         <option value="체육대학">🏃 체육대학</option>
       </select>
     </div>
-    <input type="text" id="nickname" placeholder="닉네임 (미입력 시 '익명의 국민인')" />
-    <textarea id="content" rows="3" placeholder="예: 해동도서관 3층 지금 자리 여유 있어요! / 중간고사 다들 화이팅!"></textarea>
+    <input type="text" id="nickname" maxlength="20" placeholder="닉네임 (미입력 시 '익명의 국민인')" />
+    <textarea id="content" rows="3" maxlength="500" oninput="updateCharCount()" placeholder="예: 해동도서관 3층 지금 자리 여유 있어요! / 중간고사 다들 화이팅!"></textarea>
+    <div class="char-count" id="charCount">0 / 500</div>
     <input type="password" id="password" maxlength="20" placeholder="🔒 삭제용 비밀번호 (선택 · 입력 시 내 글을 직접 지울 수 있어요)" />
     <div class="clean-notice">🛡️ 건전한 캠퍼스 문화를 위해 비속어·비방 표현은 자동 필터링됩니다.</div>
-    <button class="submit-btn" id="submitBtn" onclick="postMessage()">북악인 보드에 등록하기</button>
+    <button class="submit-btn" id="submitBtn" onclick="submitMessage()">북악인 보드에 등록하기</button>
   </div>
 
   <!-- 3. 카테고리 필터 탭 -->
@@ -124,6 +137,20 @@
   <!-- 메시지 목록 -->
   <div id="messageList">불러오는 중...</div>
 
+  <!-- 본인 글 삭제 확인창 -->
+  <div class="modal-backdrop" id="deleteModal" onclick="if (event.target === this) closeDeleteModal()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+      <div class="modal-title" id="deleteTitle">🗑️ 내 글 삭제</div>
+      <div class="modal-desc">등록할 때 정한 비밀번호를 입력하세요.</div>
+      <input type="password" id="deletePassword" maxlength="20" placeholder="비밀번호" autocomplete="off" />
+      <div class="modal-error" id="deleteError"></div>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="closeDeleteModal()">취소</button>
+        <button class="modal-confirm" id="deleteConfirmBtn" onclick="confirmDelete()">삭제</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_URL = "https://6mt9mktip7.execute-api.ap-southeast-2.amazonaws.com/messages";
     const BANNED_WORDS = [
@@ -135,8 +162,24 @@
     let allMessages = [];
     let currentCategory = "전체";
     let currentCollege = "전체";
-    // 내가 좋아요한 글 (localStorage) — 중복 좋아요 방지 + UI 표시용
+    // 내가 공감한 글 표시용 (실제 중복 차단은 서버가 브라우저 ID 기준으로 처리)
     const likedSet = new Set(JSON.parse(localStorage.getItem("cm_liked") || "[]"));
+    // 이 브라우저의 익명 ID. 서버는 해시로만 저장한다.
+    function getClientId() {
+      let cid = localStorage.getItem("cm_client_id");
+      if (!cid || !/^[A-Za-z0-9-]{8,64}$/.test(cid)) {
+        cid = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
+        localStorage.setItem("cm_client_id", cid);
+      }
+      return cid;
+    }
+    function rememberLiked(id) {
+      likedSet.add(String(id));
+      localStorage.setItem("cm_liked", JSON.stringify([...likedSet]));
+    }
+    async function readError(res, fallback) {
+      try { const j = await res.json(); return j.error || fallback; } catch { return fallback; }
+    }
 
     function parseMessage(item) {
       const rawNick = item.nickname || "익명의 국민인";
@@ -191,13 +234,13 @@
       const el = document.getElementById("collegeTabs");
       const colleges = [...new Set(allMessages.map(m => m.college).filter(Boolean))].sort();
       if (colleges.length === 0) { el.innerHTML = ""; return; }
-      const buttons = ['<button class="tab-btn active" onclick="selectCollege(\'전체\', this)">🏫 전체 단과대</button>'];
+      if (currentCollege !== "전체" && !colleges.includes(currentCollege)) currentCollege = "전체";
+      // 서버에서 받은 값은 클릭 코드(onclick)에 넣지 않고 data 속성으로만 전달한다 (스크립트 삽입 방지)
+      const buttons = [`<button class="tab-btn ${currentCollege === "전체" ? "active" : ""}" data-college="전체">🏫 전체 단과대</button>`];
       for (const c of colleges) {
-        buttons.push(`<button class="tab-btn" onclick="selectCollege('${c}', this)">${escapeHtml(c)}</button>`);
+        buttons.push(`<button class="tab-btn ${currentCollege === c ? "active" : ""}" data-college="${escapeHtml(c)}">${escapeHtml(c)}</button>`);
       }
       el.innerHTML = buttons.join("");
-      // 재렌더 후 현재 선택 유지
-      if (currentCollege !== "전체" && !colleges.includes(currentCollege)) currentCollege = "전체";
     }
 
     function renderMessages(items) {
@@ -216,7 +259,7 @@
         const collegeBadge = item.college
           ? `<span class="badge badge-college">${escapeHtml(item.college)}</span>` : "";
         const deleteBtn = item.hasPassword
-          ? `<button class="delete-btn" onclick="deleteMessage('${id}')">🗑️ 삭제</button>` : "";
+          ? `<button class="delete-btn" data-action="delete" data-id="${id}">🗑️ 삭제</button>` : "";
         return `
         <div class="msg-item">
           <div class="msg-meta">
@@ -225,7 +268,7 @@
           </div>
           <div class="msg-text">${escapeHtml(item.content)}</div>
           <div class="msg-actions">
-            <button class="like-btn ${liked ? "liked" : ""}" onclick="likeMessage('${id}')">❤️ <span>${item.likes}</span></button>
+            <button class="like-btn ${liked ? "liked" : ""}" data-action="like" data-id="${id}">❤️ <span>${item.likes}</span></button>
             ${deleteBtn}
           </div>
         </div>`;
@@ -280,7 +323,12 @@
       return BANNED_WORDS.some(word => normalized.includes(word.toLowerCase()));
     }
 
-    async function postMessage() {
+    function updateCharCount() {
+      const n = document.getElementById("content").value.length;
+      document.getElementById("charCount").innerText = `${n} / 500`;
+    }
+
+    async function submitMessage() {
       const category = document.getElementById("category").value;
       const college = document.getElementById("college").value;
       const rawNick = document.getElementById("nickname").value.trim() || "익명의 국민인";
@@ -315,9 +363,10 @@
           document.getElementById("content").value = "";
           document.getElementById("password").value = "";
           document.getElementById("searchInput").value = "";
+          updateCharCount();
           await loadMessages();
         } else {
-          alert("저장에 실패했습니다.");
+          alert(await readError(res, "저장에 실패했습니다."));
         }
       } catch (e) {
         alert("서버 연결 오류가 발생했습니다.");
@@ -327,46 +376,90 @@
       }
     }
 
-    // ❤️ 좋아요 — 서버에 카운트 증가 요청. 중복은 localStorage로 1회 제한.
+    // ❤️ 공감 — 서버가 브라우저 ID 기준으로 글마다 1회만 인정한다
     async function likeMessage(id) {
       if (likedSet.has(String(id))) {
         alert("이미 공감한 글이에요! 💕");
         return;
       }
       try {
-        const res = await fetch(`${API_URL}/${encodeURIComponent(id)}/like`, { method: "PATCH" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const updated = await res.json();
-        // 로컬 상태 갱신
-        likedSet.add(String(id));
-        localStorage.setItem("cm_liked", JSON.stringify([...likedSet]));
+        const res = await fetch(`${API_URL}/${encodeURIComponent(id)}/like`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ clientId: getClientId() })
+        });
         const target = allMessages.find(m => String(m.id) === String(id));
+        if (res.status === 409) {
+          // 서버 기록상 이미 공감함 (예: 브라우저 저장소를 지운 경우)
+          const data = await res.json().catch(() => ({}));
+          rememberLiked(id);
+          if (target && data.likes !== undefined) target.likes = Number(data.likes) || target.likes;
+          filterMessages();
+          alert("이미 공감한 글이에요! 💕");
+          return;
+        }
+        if (!res.ok) throw new Error(await readError(res, "공감 처리 중 오류가 발생했습니다."));
+        const updated = await res.json();
+        rememberLiked(id);
         if (target) target.likes = Number(updated.likes) || (target.likes + 1);
         filterMessages();
       } catch (e) {
-        alert("공감 처리 중 오류가 발생했습니다.");
+        alert(e.message || "공감 처리 중 오류가 발생했습니다.");
       }
     }
 
-    // 🗑️ 비밀번호 기반 본인 글 삭제
-    async function deleteMessage(id) {
-      const password = prompt("이 글을 삭제하려면 등록 시 설정한 비밀번호를 입력하세요.");
-      if (password === null) return; // 취소
-      if (!password) { alert("비밀번호를 입력해야 삭제할 수 있습니다."); return; }
+    // 🗑️ 비밀번호 기반 본인 글 삭제 (비밀번호는 가려지는 입력칸으로 받음)
+    let deleteTargetId = null;
+    function openDeleteModal(id) {
+      deleteTargetId = id;
+      document.getElementById("deletePassword").value = "";
+      document.getElementById("deleteError").innerText = "";
+      document.getElementById("deleteModal").classList.add("open");
+      document.getElementById("deletePassword").focus();
+    }
+    function closeDeleteModal() {
+      deleteTargetId = null;
+      document.getElementById("deleteModal").classList.remove("open");
+    }
+    async function confirmDelete() {
+      const errEl = document.getElementById("deleteError");
+      const password = document.getElementById("deletePassword").value;
+      if (!password) { errEl.innerText = "비밀번호를 입력해야 삭제할 수 있습니다."; return; }
+      const btn = document.getElementById("deleteConfirmBtn");
+      btn.disabled = true;
       try {
-        const res = await fetch(`${API_URL}/${encodeURIComponent(id)}`, {
+        const res = await fetch(`${API_URL}/${encodeURIComponent(deleteTargetId)}`, {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ password })
         });
-        if (res.status === 403) { alert("비밀번호가 일치하지 않습니다."); return; }
+        if (res.status === 403) { errEl.innerText = await readError(res, "비밀번호가 일치하지 않습니다."); return; }
         if (!res.ok) throw new Error("HTTP " + res.status);
+        closeDeleteModal();
         alert("글이 삭제되었습니다.");
         await loadMessages();
       } catch (e) {
-        alert("삭제 처리 중 오류가 발생했습니다.");
+        errEl.innerText = "삭제 처리 중 오류가 발생했습니다.";
+      } finally {
+        btn.disabled = false;
       }
     }
+
+    // 목록·단과대 탭 클릭 처리 (이벤트 위임)
+    document.getElementById("messageList").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      if (btn.dataset.action === "like") likeMessage(btn.dataset.id);
+      if (btn.dataset.action === "delete") openDeleteModal(btn.dataset.id);
+    });
+    document.getElementById("collegeTabs").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-college]");
+      if (btn) selectCollege(btn.dataset.college, btn);
+    });
+    document.getElementById("deletePassword").addEventListener("keydown", e => {
+      if (e.key === "Enter") confirmDelete();
+      if (e.key === "Escape") closeDeleteModal();
+    });
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));

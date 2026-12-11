@@ -273,6 +273,25 @@ mark { background: #FBE8A6; color: inherit; border-radius: 2px; padding: 0 1px; 
   .react .i, .cheer-strip .chev, .more summary .chev { transition: color .15s, transform .18s; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }
+
+/* 데스크톱 작성 폼: 부드럽게 펼치고 접기 */
+.composer-entry { max-height: 80px; overflow: hidden; }
+.composer-entry.away { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; border-bottom-width: 0; pointer-events: none; }
+@media (min-width: 601px) {
+  .composer, .composer.open { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .composer { grid-template-rows: 0fr; padding: 0; border-bottom: 1px solid transparent; visibility: hidden; opacity: 0; }
+  .composer.open { grid-template-rows: 1fr; visibility: visible; opacity: 1; border-bottom-color: var(--gray-6); }
+  .composer-inner { min-height: 0; overflow: hidden; margin: 0 -4px; }
+  .composer-pad { padding: var(--space-4) 4px var(--space-5); }
+  .composer-head { display: flex; }
+}
+@media (min-width: 601px) and (prefers-reduced-motion: no-preference) {
+  .composer { transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), opacity .2s, border-color .3s, visibility 0s linear .3s; }
+  .composer.open { transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), opacity .25s .05s, border-color .3s, visibility 0s; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .composer-entry { transition: max-height .3s cubic-bezier(.2,.8,.2,1), padding .3s, opacity .2s, border-color .3s; }
+}
 </style>
 </head>
 <body>
@@ -389,8 +408,9 @@ mark { background: #FBE8A6; color: inherit; border-radius: 2px; padding: 0 1px; 
 
   <!-- 작성 폼 -->
   <form class="composer" id="composer" aria-label="글쓰기" novalidate>
+<div class="composer-inner"><div class="composer-pad">
     <div class="grab" aria-hidden="true"></div>
-    <div class="composer-head"><h2>글쓰기</h2><button type="button" class="icon-btn" id="composerClose" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="composer-head"><h2>글쓰기</h2><button type="button" class="icon-btn" id="composerClose" aria-label="접기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="field">
       <span class="sr-only" id="catLabel">글 종류</span>
       <div class="segmented" role="radiogroup" aria-labelledby="catLabel">
@@ -410,6 +430,7 @@ mark { background: #FBE8A6; color: inherit; border-radius: 2px; padding: 0 1px; 
     <p class="notice">건전한 캠퍼스 문화를 위해 비속어·비방 표현은 자동 필터링됩니다.</p>
     <div class="form-error" id="formError" role="alert"></div>
     <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%;height:40px">북악 보드에 등록</button>
+  </div></div>
   </form>
 
   <div class="feed-head"><h2 id="feedTitle">북악 보드</h2><span class="count" id="resultSummary" aria-live="polite"></span></div>
@@ -541,13 +562,13 @@ function openComposer(opener) {
   sheetOpener = opener || null;
   $("composer").classList.add("open"); setCatPlaceholder();
   if (mobile.matches) { $("sheetDim").classList.add("show"); document.body.classList.add("sheet-open"); }
-  else $("composerEntry").hidden = true;
+  else $("composerEntry").classList.add("away");
   $("content").focus();
 }
 function closeComposer(force) {
   if (!force && composerDirty() && !confirm("작성 중인 내용이 있어요. 닫을까요?")) return;
   $("composer").classList.remove("open"); $("sheetDim").classList.remove("show");
-  document.body.classList.remove("sheet-open"); $("composerEntry").hidden = false; $("formError").textContent = "";
+  document.body.classList.remove("sheet-open"); $("composerEntry").classList.remove("away"); $("formError").textContent = "";
   (sheetOpener || $("writeTextBtn")).focus?.();
 }
 function updateCounter() { const n = $("content").value.length; $("counter").textContent = `${n} / 500`; $("counter").classList.toggle("warn", n > 450); }
